@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Presupuesto – Casa de Repuestos</title>
+<style>
+:root {
+  --azul:#1a3a5c; --azul-claro:#2e6da4; --gris:#f0f4f8; --borde:#c0ccd8;
+  --input-bg:#fffde7; --input-border:#f9a825;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;font-size:14px;background:#e8edf2;padding:12px;color:#222;}
+.wrapper{max-width:900px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:6px;overflow:hidden;}
+
+/* HEADER */
+.header{background:var(--azul);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;flex-wrap:wrap;gap:10px;}
+.empresa{font-size:18px;font-weight:bold;}
+.empresa small{display:block;font-size:11px;opacity:.8;margin-top:2px;}
+.doc-info{text-align:right;}
+.doc-info label{font-size:10px;opacity:.8;display:block;}
+.doc-num{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:20px;font-weight:bold;}
+.doc-num input{width:65px;background:transparent;border:none;border-bottom:1px solid #fff;color:#fff;font-size:20px;font-weight:bold;text-align:center;outline:none;}
+.tipo-doc{background:var(--azul-claro);color:#fff;text-align:center;padding:7px;font-size:15px;font-weight:bold;letter-spacing:2px;}
+
+/* ACCIONES */
+.acciones{display:flex;gap:8px;padding:10px 14px;background:var(--gris);border-bottom:1px solid var(--borde);flex-wrap:wrap;}
+.btn{padding:8px 14px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:bold;}
+.btn-tipo{background:#f57c00;color:#fff;}
+.btn-add{background:var(--azul-claro);color:#fff;}
+.btn-print{background:#2e7d32;color:#fff;}
+.btn-sheets{background:#0f9d58;color:#fff;}
+.btn-clear{background:#c0392b;color:#fff;}
+
+/* SECCIONES */
+.section{padding:14px 18px;border-bottom:1px solid var(--borde);}
+.section-title{font-size:10px;font-weight:bold;color:var(--azul);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;border-bottom:2px solid var(--azul-claro);padding-bottom:4px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:3px;}
+.field label{font-size:10px;color:#555;font-weight:bold;text-transform:uppercase;}
+.field input,.field select{border:1px solid var(--input-border);background:var(--input-bg);padding:8px;border-radius:4px;font-size:14px;width:100%;outline:none;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--azul-claro);background:#fff;}
+.span2{grid-column:1/3;}
+
+/* TABLA DESKTOP */
+.tabla-wrap{padding:0 18px 14px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead{background:var(--azul);color:#fff;}
+thead th{padding:8px;text-align:left;}
+thead th.r{text-align:right;}
+tbody tr:nth-child(even){background:var(--gris);}
+tbody tr:hover{background:#e3eaf3;}
+tbody td{padding:3px 5px;border-bottom:1px solid #dde3ea;}
+tbody td input{width:100%;border:1px solid transparent;background:transparent;padding:5px;font-size:13px;border-radius:3px;-webkit-appearance:none;}
+tbody td input:focus{border-color:var(--input-border);background:var(--input-bg);outline:none;}
+tbody td input.r{text-align:right;}
+tbody td input.tot{background:#eef2f7;font-weight:bold;color:var(--azul);text-align:right;cursor:default;}
+.col-n{width:28px;text-align:center;color:#888;font-size:11px;}
+.col-cant,.col-pu{text-align:right;}
+.col-del{width:28px;text-align:center;}
+.btn-del{background:none;border:none;color:#c0392b;font-size:16px;cursor:pointer;padding:2px 5px;border-radius:3px;}
+
+/* CARDS MOBILE */
+.cards-wrap{padding:0 14px 14px;display:none;}
+.card-prod{background:var(--gris);border:1px solid var(--borde);border-radius:6px;padding:10px;margin-bottom:10px;position:relative;}
+.card-prod .card-num{position:absolute;top:8px;right:8px;background:var(--azul);color:#fff;border-radius:50%;width:22px;height:22px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+.card-prod .grid2{margin-top:8px;}
+.card-prod .tot-card{display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:#fff;border-radius:4px;padding:6px 10px;font-weight:bold;font-size:14px;color:var(--azul);}
+.card-prod .btn-del-card{background:#fde8e8;border:none;color:#c0392b;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;margin-top:8px;}
+
+/* TOTALES */
+.totales-wrap{display:flex;justify-content:flex-end;padding:0 18px 14px;}
+.totales-box{width:100%;max-width:300px;}
+.iva-toggle{display:flex;align-items:center;gap:8px;padding:8px;background:#fff8e1;border:1px solid #f9a825;border-radius:4px;margin-bottom:6px;}
+.iva-toggle label{font-size:12px;font-weight:bold;color:#7a5800;}
+.iva-toggle input{width:18px;height:18px;}
+.tot-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid #dde;font-size:13px;}
+.tot-row.sub,.tot-row.iva-r{background:var(--gris);}
+.tot-row.final{background:var(--azul);color:#fff;font-size:15px;font-weight:bold;border-radius:0 0 4px 4px;}
+.tot-row label{font-size:11px;font-weight:bold;text-transform:uppercase;}
+.tot-val{font-weight:bold;font-size:14px;}
+
+/* OBS */
+.obs-section{padding:10px 18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.obs-section textarea{width:100%;border:1px solid var(--input-border);background:var(--input-bg);padding:7px;font-size:13px;border-radius:4px;resize:vertical;font-family:Arial,sans-serif;min-height:55px;outline:none;}
+
+/* FIRMA */
+.firma-section{display:flex;justify-content:space-between;padding:14px 18px 18px;gap:20px;}
+.firma-box{flex:1;text-align:center;}
+.firma-linea{border-top:1px solid #333;margin:38px 20px 5px;}
+.firma-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.5px;}
+
+.footer{background:var(--azul);color:#fff;text-align:center;font-size:10px;padding:8px;opacity:.85;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+
+/* MODAL SHEETS */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:8px;padding:24px;max-width:480px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.modal h3{color:var(--azul);margin-bottom:12px;}
+.modal p{font-size:13px;color:#444;margin-bottom:10px;line-height:1.5;}
+.modal code{background:#f0f4f8;padding:2px 6px;border-radius:3px;font-size:12px;word-break:break-all;}
+.modal input{width:100%;border:1px solid var(--borde);padding:8px;border-radius:4px;margin:8px 0;font-size:13px;outline:none;}
+.modal input:focus{border-color:var(--azul-claro);}
+.modal-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.modal-btns .btn{flex:1;}
+.modal ol{font-size:12px;color:#444;padding-left:18px;line-height:2;}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .grid3{grid-template-columns:1fr 1fr;}
+  .tabla-wrap{display:none;}
+  .cards-wrap{display:block;}
+  .obs-section{grid-template-columns:1fr;}
+  .firma-section{flex-direction:column;}
+  .acciones .btn span{display:none;}
+  .acciones .btn{padding:8px 10px;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .wrapper{border:none;max-width:100%;}
+  .acciones,.btn-del,.col-del,.btn-del-card,.toast,.modal-bg{display:none!important;}
+  .tabla-wrap{display:block!important;}
+  .cards-wrap{display:none!important;}
+  tbody td input{border:none!important;background:transparent!important;}
+  .field input,.field select{border:none;background:transparent;}
+  .obs-section textarea{border:none;background:transparent;}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<div class="header">
+  <div class="empresa">
+    CASA DE REPUESTOS
+    <small>Repuestos para Camiones</small>
+  </div>
+  <div class="doc-info">
+    <label>N° de Documento</label>
+    <div class="doc-num">
+      <span id="tipo-codigo">PRE</span>-<input id="nro-doc" value="0001"/>
+    </div>
+  </div>
+</div>
+<div class="tipo-doc" id="tipo-doc-label">PRESUPUESTO</div>
+
+<div class="acciones">
+  <button class="btn btn-tipo" onclick="toggleTipo()">⇄ <span>Cambiar tipo</span></button>
+  <button class="btn btn-add" onclick="agregarItem()">+ <span>Agregar Producto</span></button>
+  <button class="btn btn-print" onclick="window.print()">🖨 <span>Imprimir / PDF</span></button>
+  <button class="btn btn-sheets" onclick="abrirModalSheets()">📊 <span>Guardar en Sheets</span></button>
+  <button class="btn btn-clear" onclick="limpiarDoc()">↺ <span>Limpiar</span></button>
+</div>
+
+<!-- DATOS DOCUMENTO -->
+<div class="section">
+  <div class="section-title">Datos del Documento</div>
+  <div class="grid3" style="margin-bottom:12px;">
+    <div class="field"><label>Fecha de Emisión</label><input type="date" id="fecha-emision"/></div>
+    <div class="field"><label>Válido hasta / Entrega</label><input type="date" id="fecha-validez"/></div>
+    <div class="field"><label>Condición de Pago</label>
+      <select id="condicion-pago">
+        <option>Contado</option><option>30 días</option><option>60 días</option><option>90 días</option><option>A convenir</option>
+      </select>
+    </div>
+  </div>
+  <div class="section-title">Datos del Cliente</div>
+  <div class="grid3">
+    <div class="field span2"><label>Nombre / Razón Social</label><input type="text" id="cliente-nombre" placeholder="Ej: Transporte García S.A."/></div>
+    <div class="field"><label>CUIT</label><input type="text" id="cliente-cuit" placeholder="XX-XXXXXXXX-X" maxlength="13"/></div>
+    <div class="field"><label>Localidad</label><input type="text" id="cliente-localidad" placeholder="Ej: Córdoba Capital"/></div>
+    <div class="field"><label>Provincia</label><input type="text" id="cliente-provincia" placeholder="Ej: Córdoba"/></div>
+  </div>
+</div>
+
+<!-- TABLA DESKTOP -->
+<div class="tabla-wrap">
+  <div class="section-title" style="padding:14px 0 8px;">Detalle de Productos / Servicios</div>
+  <table>
+    <thead><tr>
+      <th class="col-n">#</th>
+      <th>Descripción</th>
+      <th class="r" style="width:10%;">Cant.</th>
+      <th class="r" style="width:18%;">Precio Unit. ($)</th>
+      <th class="r" style="width:18%;">Total ($)</th>
+      <th class="col-del"></th>
+    </tr></thead>
+    <tbody id="tbody-desk"></tbody>
+  </table>
+</div>
+
+<!-- CARDS MOBILE -->
+<div class="cards-wrap">
+  <div class="section-title" style="padding:14px 0 8px;">Detalle de Productos / Servicios</div>
+  <div id="cards-container"></div>
+</div>
+
+<!-- TOTALES -->
+<div class="totales-wrap">
+  <div class="totales-box">
+    <div class="iva-toggle">
+      <input type="checkbox" id="chk-iva" checked onchange="recalcular()"/>
+      <label for="chk-iva">Incluir IVA (21%)</label>
+    </div>
+    <div class="tot-row sub"><label>Subtotal</label><span class="tot-val" id="val-sub">$ 0,00</span></div>
+    <div class="tot-row iva-r" id="row-iva"><label>IVA 21%</label><span class="tot-val" id="val-iva">$ 0,00</span></div>
+    <div class="tot-row final"><label>TOTAL</label><span class="tot-val" id="val-tot">$ 0,00</span></div>
+  </div>
+</div>
+
+<!-- OBS -->
+<div class="obs-section">
+  <div class="field"><label>Observaciones</label><textarea id="observaciones" placeholder="Ej: Repuestos originales con garantía de fábrica."></textarea></div>
+  <div class="field"><label>Forma de Entrega</label><textarea id="entrega" placeholder="Ej: Retiro en local / Flete a cargo del comprador."></textarea></div>
+</div>
+
+<!-- FIRMA -->
+<div class="firma-section">
+  <div class="firma-box"><div class="firma-linea"></div><div class="firma-label">Firma – Vendedor</div></div>
+  <div class="firma-box"><div class="firma-linea"></div><div class="firma-label">Firma – Cliente / Comprador</div></div>
+</div>
+
+<div class="footer">CASA DE REPUESTOS · Repuestos para Camiones · Córdoba, Argentina</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL GOOGLE SHEETS -->
+<div class="modal-bg" id="modal-sheets">
+  <div class="modal">
+    <h3>📊 Guardar en Google Sheets</h3>
+    <p>Para registrar cada operación automáticamente necesitás configurar una vez un <strong>Google Apps Script</strong> como puente. Es gratis y tarda ~5 minutos.</p>
+    <ol>
+      <li>Abrí <strong>script.google.com</strong> y creá un nuevo proyecto.</li>
+      <li>Pegá el código que te damos abajo y guardalo.</li>
+      <li>Hacé clic en <em>Implementar → Nueva implementación → Aplicación web</em>.</li>
+      <li>En "Quién tiene acceso" elegí <em>Cualquier persona</em> y copiá la URL generada.</li>
+      <li>Pegala aquí abajo y hacé clic en <strong>Guardar operación</strong>.</li>
+    </ol>
+    <p><strong>Código para pegar en Apps Script:</strong></p>
+    <p><code id="script-code">function doPost(e){var ss=SpreadsheetApp.openById('TU_ID_SPREADSHEET');var sh=ss.getSheetByName('Operaciones')||ss.insertSheet('Operaciones');var d=JSON.parse(e.postData.contents);if(sh.getLastRow()===0){sh.appendRow(['Fecha','Tipo','N°Doc','Cliente','CUIT','Localidad','Subtotal','IVA','Total','Condición Pago','Observaciones']);}sh.appendRow([d.fecha,d.tipo,d.nroDoc,d.cliente,d.cuit,d.localidad,d.subtotal,d.iva,d.total,d.condPago,d.obs]);return ContentService.createTextOutput('OK');}</code></p>
+    <p style="margin-top:8px;">Reemplazá <code>TU_ID_SPREADSHEET</code> con el ID de tu planilla (está en la URL entre /d/ y /edit).</p>
+    <label style="font-size:12px;font-weight:bold;color:#555;">URL de tu Apps Script:</label>
+    <input type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec"/>
+    <div class="modal-btns">
+      <button class="btn btn-sheets" onclick="guardarEnSheets()">📊 Guardar operación</button>
+      <button class="btn btn-clear" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let esPresupuesto = true;
+let items = [];
+
+function uid(){return Date.now()+Math.random().toString(36).slice(2,6);}
+
+function fmt(n){
+  return '$ '+n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+
+function agregarItem(desc='',cant='',pu=''){
+  const id = uid();
+  items.push({id,desc,cant,pu});
+  renderAll();
+}
+
+function eliminarItem(id){
+  if(items.length<=1)return;
+  items=items.filter(i=>i.id!==id);
+  renderAll();
+}
+
+function leerItems(){
+  // desktop
+  items = items.map((it,idx)=>{
+    const row = document.getElementById('row-'+it.id);
+    if(!row) return it;
+    return {
+      id: it.id,
+      desc: row.querySelector('.inp-desc').value,
+      cant: row.querySelector('.inp-cant').value,
+      pu: row.querySelector('.inp-pu').value,
+    };
+  });
+}
+
+function renderAll(){
+  renderDesk();
+  renderCards();
+  recalcular();
+}
+
+function renderDesk(){
+  const tbody = document.getElementById('tbody-desk');
+  tbody.innerHTML='';
+  items.forEach((it,i)=>{
+    const tot = (parseFloat(it.cant)||0)*(parseFloat(it.pu)||0);
+    const tr = document.createElement('tr');
+    tr.id='row-'+it.id;
+    tr.innerHTML=`
+      <td class="col-n">${i+1}</td>
+      <td><input class="inp-desc" type="text" placeholder="Descripción" value="${esc(it.desc)}" oninput="syncItem('${it.id}','desc',this.value)"/></td>
+      <td><input class="inp-cant r" type="number" min="0" step="1" placeholder="0" value="${esc(it.cant)}" oninput="syncItem('${it.id}','cant',this.value)"/></td>
+      <td><input class="inp-pu r" type="number" min="0" step="0.01" placeholder="0,00" value="${esc(it.pu)}" oninput="syncItem('${it.id}','pu',this.value)"/></td>
+      <td><input class="tot" type="text" readonly value="${fmt(tot)}"/></td>
+      <td class="col-del"><button class="btn-del" onclick="eliminarItem('${it.id}')">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderCards(){
+  const cont = document.getElementById('cards-container');
+  cont.innerHTML='';
+  items.forEach((it,i)=>{
+    const tot=(parseFloat(it.cant)||0)*(parseFloat(it.pu)||0);
+    const div=document.createElement('div');
+    div.className='card-prod';
+    div.innerHTML=`
+      <div class="card-num">${i+1}</div>
+      <div class="field"><label>Descripción</label><input type="text" placeholder="Descripción del producto" value="${esc(it.desc)}" oninput="syncItem('${it.id}','desc',this.value)" style="border:1px solid var(--input-border);background:var(--input-bg);padding:8px;border-radius:4px;width:100%;font-size:14px;outline:none;"/></div>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field"><label>Cantidad</label><input type="number" min="0" step="1" placeholder="0" value="${esc(it.cant)}" oninput="syncItem('${it.id}','cant',this.value)" style="border:1px solid var(--input-border);background:var(--input-bg);padding:8px;border-radius:4px;width:100%;font-size:14px;outline:none;"/></div>
+        <div class="field"><label>Precio Unit. ($)</label><input type="number" min="0" step="0.01" placeholder="0,00" value="${esc(it.pu)}" oninput="syncItem('${it.id}','pu',this.value)" style="border:1px solid var(--input-border);background:var(--input-bg);padding:8px;border-radius:4px;width:100%;font-size:14px;outline:none;"/></div>
+      </div>
+      <div class="tot-card"><span>Total</span><strong>${fmt(tot)}</strong></div>
+      <button class="btn-del-card" onclick="eliminarItem('${it.id}')">✕ Eliminar</button>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function syncItem(id,field,val){
+  const it=items.find(i=>i.id===id);
+  if(!it)return;
+  it[field]=val;
+  // update tot in both views
+  const tot=(parseFloat(it.cant)||0)*(parseFloat(it.pu)||0);
+  // desktop
+  const row=document.getElementById('row-'+id);
+  if(row) row.querySelector('.tot').value=fmt(tot);
+  // card
+  const cards=document.querySelectorAll('.card-prod');
+  cards.forEach(c=>{
+    const btn=c.querySelector('.btn-del-card');
+    if(btn && btn.getAttribute('onclick').includes(id)){
+      c.querySelector('.tot-card strong').textContent=fmt(tot);
+    }
+  });
+  recalcular();
+}
+
+function esc(s){return String(s||'').replace(/"/g,'&quot;');}
+
+function recalcular(){
+  let sub=0;
+  items.forEach(it=>{sub+=(parseFloat(it.cant)||0)*(parseFloat(it.pu)||0);});
+  const inclIva=document.getElementById('chk-iva').checked;
+  const iva=inclIva?sub*0.21:0;
+  document.getElementById('val-sub').textContent=fmt(sub);
+  document.getElementById('val-iva').textContent=fmt(iva);
+  document.getElementById('val-tot').textContent=fmt(sub+iva);
+  document.getElementById('row-iva').style.opacity=inclIva?'1':'0.35';
+}
+
+function toggleTipo(){
+  esPresupuesto=!esPresupuesto;
+  document.getElementById('tipo-doc-label').textContent=esPresupuesto?'PRESUPUESTO':'ORDEN DE COMPRA';
+  document.getElementById('tipo-codigo').textContent=esPresupuesto?'PRE':'OC';
+  document.querySelector('.btn-tipo').innerHTML='⇄ <span>'+(esPresupuesto?'Cambiar tipo':'Cambiar tipo')+'</span>';
+}
+
+function limpiarDoc(){
+  if(!confirm('¿Limpiar todos los datos?'))return;
+  ['cliente-nombre','cliente-cuit','cliente-localidad','cliente-provincia','observaciones','entrega'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.value='';
+  });
+  document.getElementById('nro-doc').value='0001';
+  document.getElementById('fecha-emision').value=hoy();
+  document.getElementById('fecha-validez').value='';
+  items=[];
+  for(let i=0;i<10;i++)agregarItem();
+}
+
+function hoy(){return new Date().toISOString().split('T')[0];}
+
+// CUIT format
+document.getElementById('cliente-cuit').addEventListener('input',function(){
+  let v=this.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>9)v=v.slice(0,2)+'-'+v.slice(2,10)+'-'+v.slice(10);
+  else if(v.length>2)v=v.slice(0,2)+'-'+v.slice(2);
+  this.value=v;
+});
+
+// TOAST
+function showToast(msg,ok=true){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=ok?'#2e7d32':'#c0392b';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// MODAL SHEETS
+function abrirModalSheets(){document.getElementById('modal-sheets').classList.add('open');}
+function cerrarModal(){document.getElementById('modal-sheets').classList.remove('open');}
+document.getElementById('modal-sheets').addEventListener('click',function(e){if(e.target===this)cerrarModal();});
+
+function guardarEnSheets(){
+  const url=document.getElementById('sheets-url').value.trim();
+  if(!url){showToast('Pegá la URL del Apps Script primero.',false);return;}
+  const sub=items.reduce((a,it)=>a+(parseFloat(it.cant)||0)*(parseFloat(it.pu)||0),0);
+  const inclIva=document.getElementById('chk-iva').checked;
+  const iva=inclIva?sub*0.21:0;
+  const params=new URLSearchParams({
+    fecha: document.getElementById('fecha-emision').value || hoy(),
+    tipo: esPresupuesto?'Presupuesto':'Orden de Compra',
+    nroDoc: (esPresupuesto?'PRE':'OC')+'-'+document.getElementById('nro-doc').value,
+    cliente: document.getElementById('cliente-nombre').value||'(sin nombre)',
+    cuit: document.getElementById('cliente-cuit').value,
+    localidad: document.getElementById('cliente-localidad').value,
+    subtotal: sub.toFixed(2),
+    iva: iva.toFixed(2),
+    total: (sub+iva).toFixed(2),
+    condPago: document.getElementById('condicion-pago').value,
+    obs: document.getElementById('observaciones').value,
+  });
+  const urlFinal = url+'?'+params.toString();
+  window.open(urlFinal,'_blank');
+  cerrarModal();
+  showToast('✅ Se abrió una pestaña — cerrala y listo');
+}
+
+// INIT
+document.getElementById('fecha-emision').value=hoy();
+for(let i=0;i<10;i++)agregarItem();
+</script>
+</body>
+</html>
